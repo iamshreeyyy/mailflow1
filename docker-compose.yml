@@ -1,0 +1,32 @@
+services:
+  # 1. The Ticket Rail
+  redis:
+    image: redis:alpine
+    ports:
+      - "6379:6379"
+
+  # 2. The Delivery Driver (Mailpit)
+  smtp:
+    image: axllent/mailpit
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+
+  # 3. The Cashier
+  api:
+    build: 
+      context: .                  # Look at the whole project folder
+      dockerfile: ./api/Dockerfile # But use THIS specific recipe
+    ports:
+      - "8080:8080"
+    depends_on:
+      - redis
+
+  # 4. The Chef
+  worker:
+    build: 
+      context: .                     # Look at the whole project folder
+      dockerfile: ./worker/Dockerfile # But use THIS specific recipe
+    depends_on:
+      - redis
+      - smtp
