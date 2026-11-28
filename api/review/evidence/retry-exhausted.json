@@ -1,0 +1,227 @@
+{
+  "job": {
+    "id": "cfddc7ff-7db4-4d32-b99a-922dd082d7d0",
+    "status": "failed",
+    "attempt_count": 4,
+    "history": [
+      {
+        "status": "queued",
+        "attempt_count": 0,
+        "at": "2026-11-28T22:31:24.07417Z"
+      },
+      {
+        "status": "leased",
+        "attempt_count": 0,
+        "at": "2026-11-28T22:31:24.082123Z"
+      },
+      {
+        "status": "submitting",
+        "attempt_count": 1,
+        "at": "2026-11-28T22:31:24.087424Z"
+      },
+      {
+        "status": "retry_scheduled",
+        "attempt_count": 1,
+        "at": "2026-11-28T22:31:24.091646Z",
+        "reason": "451 try later"
+      },
+      {
+        "status": "leased",
+        "attempt_count": 1,
+        "at": "2026-11-28T22:31:24.100576Z"
+      },
+      {
+        "status": "submitting",
+        "attempt_count": 2,
+        "at": "2026-11-28T22:31:24.103059Z"
+      },
+      {
+        "status": "retry_scheduled",
+        "attempt_count": 2,
+        "at": "2026-11-28T22:31:24.10586Z",
+        "reason": "451 try later"
+      },
+      {
+        "status": "leased",
+        "attempt_count": 2,
+        "at": "2026-11-28T22:31:24.112766Z"
+      },
+      {
+        "status": "submitting",
+        "attempt_count": 3,
+        "at": "2026-11-28T22:31:24.115098Z"
+      },
+      {
+        "status": "retry_scheduled",
+        "attempt_count": 3,
+        "at": "2026-11-28T22:31:24.118031Z",
+        "reason": "451 try later"
+      },
+      {
+        "status": "leased",
+        "attempt_count": 3,
+        "at": "2026-11-28T22:31:24.124631Z"
+      },
+      {
+        "status": "submitting",
+        "attempt_count": 4,
+        "at": "2026-11-28T22:31:24.127323Z"
+      },
+      {
+        "status": "failed",
+        "attempt_count": 4,
+        "at": "2026-11-28T22:31:24.130071Z",
+        "reason": "attempt limit reached: 451 try later"
+      }
+    ]
+  },
+  "checkpoints": [
+    {
+      "label": "Retry after attempt 1",
+      "job": {
+        "id": "cfddc7ff-7db4-4d32-b99a-922dd082d7d0",
+        "status": "retry_scheduled",
+        "attempt_count": 1,
+        "next_run_at": "2026-11-28T22:31:54.091646Z",
+        "next_retry_at": "2026-11-28T22:31:54.091646Z",
+        "history": [
+          {
+            "status": "queued",
+            "attempt_count": 0,
+            "at": "2026-11-28T22:31:24.07417Z"
+          },
+          {
+            "status": "leased",
+            "attempt_count": 0,
+            "at": "2026-11-28T22:31:24.082123Z"
+          },
+          {
+            "status": "submitting",
+            "attempt_count": 1,
+            "at": "2026-11-28T22:31:24.087424Z"
+          },
+          {
+            "status": "retry_scheduled",
+            "attempt_count": 1,
+            "at": "2026-11-28T22:31:24.091646Z",
+            "reason": "451 try later"
+          }
+        ]
+      }
+    },
+    {
+      "label": "Retry after attempt 2",
+      "job": {
+        "id": "cfddc7ff-7db4-4d32-b99a-922dd082d7d0",
+        "status": "retry_scheduled",
+        "attempt_count": 2,
+        "next_run_at": "2026-11-28T22:33:24.10586Z",
+        "next_retry_at": "2026-11-28T22:33:24.10586Z",
+        "history": [
+          {
+            "status": "queued",
+            "attempt_count": 0,
+            "at": "2026-11-28T22:31:24.07417Z"
+          },
+          {
+            "status": "leased",
+            "attempt_count": 0,
+            "at": "2026-11-28T22:31:24.082123Z"
+          },
+          {
+            "status": "submitting",
+            "attempt_count": 1,
+            "at": "2026-11-28T22:31:24.087424Z"
+          },
+          {
+            "status": "retry_scheduled",
+            "attempt_count": 1,
+            "at": "2026-11-28T22:31:24.091646Z",
+            "reason": "451 try later"
+          },
+          {
+            "status": "leased",
+            "attempt_count": 1,
+            "at": "2026-11-28T22:31:24.100576Z"
+          },
+          {
+            "status": "submitting",
+            "attempt_count": 2,
+            "at": "2026-11-28T22:31:24.103059Z"
+          },
+          {
+            "status": "retry_scheduled",
+            "attempt_count": 2,
+            "at": "2026-11-28T22:31:24.10586Z",
+            "reason": "451 try later"
+          }
+        ]
+      }
+    },
+    {
+      "label": "Retry after attempt 3",
+      "job": {
+        "id": "cfddc7ff-7db4-4d32-b99a-922dd082d7d0",
+        "status": "retry_scheduled",
+        "attempt_count": 3,
+        "next_run_at": "2026-11-28T22:41:24.118031Z",
+        "next_retry_at": "2026-11-28T22:41:24.118031Z",
+        "history": [
+          {
+            "status": "queued",
+            "attempt_count": 0,
+            "at": "2026-11-28T22:31:24.07417Z"
+          },
+          {
+            "status": "leased",
+            "attempt_count": 0,
+            "at": "2026-11-28T22:31:24.082123Z"
+          },
+          {
+            "status": "submitting",
+            "attempt_count": 1,
+            "at": "2026-11-28T22:31:24.087424Z"
+          },
+          {
+            "status": "retry_scheduled",
+            "attempt_count": 1,
+            "at": "2026-11-28T22:31:24.091646Z",
+            "reason": "451 try later"
+          },
+          {
+            "status": "leased",
+            "attempt_count": 1,
+            "at": "2026-11-28T22:31:24.100576Z"
+          },
+          {
+            "status": "submitting",
+            "attempt_count": 2,
+            "at": "2026-11-28T22:31:24.103059Z"
+          },
+          {
+            "status": "retry_scheduled",
+            "attempt_count": 2,
+            "at": "2026-11-28T22:31:24.10586Z",
+            "reason": "451 try later"
+          },
+          {
+            "status": "leased",
+            "attempt_count": 2,
+            "at": "2026-11-28T22:31:24.112766Z"
+          },
+          {
+            "status": "submitting",
+            "attempt_count": 3,
+            "at": "2026-11-28T22:31:24.115098Z"
+          },
+          {
+            "status": "retry_scheduled",
+            "attempt_count": 3,
+            "at": "2026-11-28T22:31:24.118031Z",
+            "reason": "451 try later"
+          }
+        ]
+      }
+    }
+  ]
+}

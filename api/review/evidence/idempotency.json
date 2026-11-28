@@ -1,0 +1,83 @@
+{
+  "job": {
+    "id": "af27c112-639a-4b2f-b8ff-f0a0a9872033",
+    "status": "queued",
+    "attempt_count": 0,
+    "next_run_at": "2026-11-28T22:25:08.525192Z",
+    "history": [
+      {
+        "status": "queued",
+        "attempt_count": 0,
+        "at": "2026-11-28T22:25:08.525192Z"
+      }
+    ]
+  },
+  "exchanges": [
+    {
+      "label": "Submit",
+      "method": "POST",
+      "path": "/send-email",
+      "idempotency_key": "repeat-key",
+      "request_body": {
+        "to": "test@example.com",
+        "subject": "Test",
+        "body": "hello"
+      },
+      "status": 202,
+      "location": "/emails/af27c112-639a-4b2f-b8ff-f0a0a9872033",
+      "response_body": {
+        "id": "af27c112-639a-4b2f-b8ff-f0a0a9872033"
+      }
+    },
+    {
+      "label": "Replay",
+      "method": "POST",
+      "path": "/send-email",
+      "idempotency_key": "repeat-key",
+      "request_body": {
+        "to": "test@example.com",
+        "subject": "Test",
+        "body": "hello"
+      },
+      "status": 202,
+      "location": "/emails/af27c112-639a-4b2f-b8ff-f0a0a9872033",
+      "response_body": {
+        "id": "af27c112-639a-4b2f-b8ff-f0a0a9872033"
+      }
+    },
+    {
+      "label": "Conflict",
+      "method": "POST",
+      "path": "/send-email",
+      "idempotency_key": "repeat-key",
+      "request_body": {
+        "to": "test@example.com",
+        "subject": "Test",
+        "body": "different"
+      },
+      "status": 409,
+      "response_body": {
+        "error": "idempotency key already used for a different request"
+      }
+    },
+    {
+      "label": "Look up job",
+      "method": "GET",
+      "path": "/emails/af27c112-639a-4b2f-b8ff-f0a0a9872033",
+      "status": 200,
+      "response_body": {
+        "id": "af27c112-639a-4b2f-b8ff-f0a0a9872033",
+        "status": "queued",
+        "attempt_count": 0,
+        "next_run_at": "2026-11-28T22:25:08.525192Z",
+        "history": [
+          {
+            "status": "queued",
+            "attempt_count": 0,
+            "at": "2026-11-28T22:25:08.525192Z"
+          }
+        ]
+      }
+    }
+  ]
+}

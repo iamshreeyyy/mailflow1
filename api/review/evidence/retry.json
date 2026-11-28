@@ -1,0 +1,80 @@
+{
+  "job": {
+    "id": "3e28523c-0e44-401d-97d5-4f754da5d732",
+    "status": "smtp_accepted",
+    "attempt_count": 2,
+    "history": [
+      {
+        "status": "queued",
+        "attempt_count": 0,
+        "at": "2026-11-28T22:25:10.721023Z"
+      },
+      {
+        "status": "leased",
+        "attempt_count": 0,
+        "at": "2026-11-28T22:25:10.740305Z"
+      },
+      {
+        "status": "submitting",
+        "attempt_count": 1,
+        "at": "2026-11-28T22:25:10.747493Z"
+      },
+      {
+        "status": "retry_scheduled",
+        "attempt_count": 1,
+        "at": "2026-11-28T22:25:10.754067Z",
+        "reason": "final DATA reply: 451 try later"
+      },
+      {
+        "status": "leased",
+        "attempt_count": 1,
+        "at": "2026-11-28T22:25:10.827167Z"
+      },
+      {
+        "status": "submitting",
+        "attempt_count": 2,
+        "at": "2026-11-28T22:25:10.831953Z"
+      },
+      {
+        "status": "smtp_accepted",
+        "attempt_count": 2,
+        "at": "2026-11-28T22:25:10.837067Z"
+      }
+    ]
+  },
+  "checkpoints": [
+    {
+      "label": "After SMTP 451",
+      "job": {
+        "id": "3e28523c-0e44-401d-97d5-4f754da5d732",
+        "status": "retry_scheduled",
+        "attempt_count": 1,
+        "next_run_at": "2026-11-28T22:25:40.754067Z",
+        "next_retry_at": "2026-11-28T22:25:40.754067Z",
+        "history": [
+          {
+            "status": "queued",
+            "attempt_count": 0,
+            "at": "2026-11-28T22:25:10.721023Z"
+          },
+          {
+            "status": "leased",
+            "attempt_count": 0,
+            "at": "2026-11-28T22:25:10.740305Z"
+          },
+          {
+            "status": "submitting",
+            "attempt_count": 1,
+            "at": "2026-11-28T22:25:10.747493Z"
+          },
+          {
+            "status": "retry_scheduled",
+            "attempt_count": 1,
+            "at": "2026-11-28T22:25:10.754067Z",
+            "reason": "final DATA reply: 451 try later"
+          }
+        ]
+      }
+    }
+  ]
+}

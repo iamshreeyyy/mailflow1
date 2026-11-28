@@ -1,0 +1,40 @@
+{
+  "job": {
+    "id": "e051721c-82e4-4a9b-b5b8-b7c5a167d69f",
+    "status": "smtp_accepted",
+    "attempt_count": 1,
+    "history": [
+      {
+        "status": "queued",
+        "attempt_count": 0,
+        "at": "2026-11-28T22:25:10.963363Z"
+      },
+      {
+        "status": "leased",
+        "attempt_count": 0,
+        "at": "2026-11-28T22:25:10.997216Z"
+      },
+      {
+        "status": "queued",
+        "attempt_count": 0,
+        "at": "2026-11-28T22:25:13.005532Z",
+        "reason": "lease expired before SMTP submission started"
+      },
+      {
+        "status": "leased",
+        "attempt_count": 0,
+        "at": "2026-11-28T22:25:13.015778Z"
+      },
+      {
+        "status": "submitting",
+        "attempt_count": 1,
+        "at": "2026-11-28T22:25:13.021705Z"
+      },
+      {
+        "status": "smtp_accepted",
+        "attempt_count": 1,
+        "at": "2026-11-28T22:25:13.028259Z"
+      }
+    ]
+  }
+}

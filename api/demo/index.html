@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MailFlow | Delivery demo</title>
+  <link rel="stylesheet" href="/demo-assets/demo.css">
+  <script defer src="/demo-assets/demo.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell topbar-content">
+      <a class="brand" href="/" aria-label="MailFlow demo home"><span class="brand-icon" aria-hidden="true">✉</span>MailFlow</a>
+      <nav class="topbar-links" aria-label="Demo navigation">
+        <a href="/review/">Review scenarios</a>
+        <a id="mailpit" class="mailpit-link" href="http://localhost:8025/" target="_blank" rel="noopener">Open Mailpit <span aria-hidden="true">↗</span></a>
+      </nav>
+    </div>
+  </header>
+  <main class="shell">
+    <section class="intro" aria-labelledby="page-title">
+      <div>
+        <h1 id="page-title">Email delivery demo</h1>
+        <p>Send a test email and follow it from the HTTP request to SMTP acceptance.</p>
+      </div>
+      <ol class="flow" aria-label="Delivery architecture">
+        <li>HTTP API</li><li>PostgreSQL</li><li>Workers</li><li>Mailpit</li>
+      </ol>
+    </section>
+
+    <div class="workspace">
+      <section class="card compose" aria-labelledby="compose-title">
+        <h2 id="compose-title">Compose</h2>
+        <form id="compose-form" method="post" action="/send-email">
+          <label for="to">To</label>
+          <input id="to" name="to" type="email" value="recipient@example.com" required>
+          <label for="subject">Subject</label>
+          <input id="subject" name="subject" value="Hello from MailFlow" maxlength="255" required>
+          <label for="body">Message</label>
+          <textarea id="body" name="body" rows="4" required>This message went through the MailFlow queue.</textarea>
+          <div class="form-pair">
+            <div>
+              <label for="key">Idempotency key</label>
+              <div class="input-action">
+                <input id="key" name="key" maxlength="200" spellcheck="false" required>
+                <button id="new-key" type="button" class="quiet">New key</button>
+              </div>
+            </div>
+            <div>
+              <label for="send-at">Schedule for <span>(optional)</span></label>
+              <input id="send-at" name="send_at" type="datetime-local" step="1">
+            </div>
+          </div>
+          <div class="actions">
+            <button id="submit" type="submit" class="primary" disabled>Submit email</button>
+            <button id="schedule" type="submit" class="secondary" disabled>Send in 15s</button>
+          </div>
+        </form>
+        <div class="replay">
+          <p>Use the last accepted request to see how idempotency works.</p>
+          <div class="actions">
+            <button id="replay" type="button" class="secondary" disabled>Replay same request</button>
+            <button id="conflict" type="button" class="secondary" disabled>Change payload, reuse key</button>
+          </div>
+        </div>
+        <p id="compose-feedback" class="feedback" role="status"></p>
+      </section>
+
+      <section class="card inspect" aria-labelledby="inspect-title">
+        <div class="section-heading">
+          <h2 id="inspect-title">HTTP exchange</h2>
+          <span id="response-status" class="tag" hidden></span>
+        </div>
+        <div id="request-log" class="request-log" aria-label="Recent HTTP requests"></div>
+        <div class="exchange-pair">
+          <div><h3>Request</h3><pre id="http-request" tabindex="0">POST /send-email
+Content-Type: application/json
+Idempotency-Key: &lt;key&gt;</pre></div>
+          <div><h3>Response</h3><pre id="http-response" tabindex="0">Submit an email or look up a job.</pre></div>
+        </div>
+      </section>
+
+      <section class="card delivery" aria-labelledby="delivery-title">
+        <div class="section-heading">
+          <h2 id="delivery-title">Delivery history</h2>
+          <span id="job-status" class="tag" hidden></span>
+        </div>
+        <form id="lookup-form" class="lookup">
+          <label for="job-id">Job ID</label>
+          <div class="input-action">
+            <input id="job-id" name="id" placeholder="Paste an email job ID" spellcheck="false" required>
+            <button id="lookup" type="submit" class="secondary" disabled>Look up job</button>
+          </div>
+        </form>
+        <p id="job-summary" class="summary" role="status">After submission, this panel checks the job status automatically.</p>
+        <ol id="timeline" class="timeline"></ol>
+      </section>
+
+      <section class="card scenarios" aria-labelledby="scenario-title">
+        <h2 id="scenario-title">Failure and recovery</h2>
+        <p>Use Mailpit’s Chaos settings to return an SMTP error at the recipient stage. The delivery history shows the result and the reason.</p>
+        <dl>
+          <dt>451 · Temporary rejection</dt>
+          <dd>Set the recipient probability to 100%, then submit a test email. When you see <code>retry_scheduled</code>, set the probability back to 0% and watch for the next attempt in 30 seconds.</dd>
+          <dt>550 · Permanent rejection</dt>
+          <dd>Set the recipient probability to 100% with code 550 and submit another email. It moves to <code>failed</code>. Reset the probability to 0% afterward.</dd>
+          <dt>Lost reply or worker crash</dt>
+          <dd>A lost final SMTP reply or a crash after submission begins yields <code>delivery_unknown</code>. If the worker crashes before submission begins, the lease expires and another worker can pick up the job.</dd>
+        </dl>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,7 @@
+.git
+**/.env
+**/.env.*
+**/*_test.go
+internal/testdb
+*.exe
+*.log

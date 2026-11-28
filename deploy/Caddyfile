@@ -1,0 +1,23 @@
+{$MAILFLOW_DOMAIN} {
+	encode zstd gzip
+
+	@review path /review /review/*
+	handle @review {
+		reverse_proxy api:8080
+	}
+
+	handle {
+		route {
+			basic_auth {
+				{$MAILFLOW_REVIEW_USER} {$MAILFLOW_REVIEW_PASSWORD_HASH}
+			}
+			redir /mailpit /mailpit/
+			reverse_proxy /mailpit/* smtp:8025 {
+				header_up -Authorization
+			}
+			reverse_proxy api:8080 {
+				header_up -Authorization
+			}
+		}
+	}
+}

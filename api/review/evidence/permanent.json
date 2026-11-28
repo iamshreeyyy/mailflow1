@@ -1,0 +1,30 @@
+{
+  "job": {
+    "id": "e08027c6-f8ce-4785-b686-f4f2bc8e01ce",
+    "status": "failed",
+    "attempt_count": 1,
+    "history": [
+      {
+        "status": "queued",
+        "attempt_count": 0,
+        "at": "2026-11-28T22:25:10.726572Z"
+      },
+      {
+        "status": "leased",
+        "attempt_count": 0,
+        "at": "2026-11-28T22:25:10.757488Z"
+      },
+      {
+        "status": "submitting",
+        "attempt_count": 1,
+        "at": "2026-11-28T22:25:10.760444Z"
+      },
+      {
+        "status": "failed",
+        "attempt_count": 1,
+        "at": "2026-11-28T22:25:10.767441Z",
+        "reason": "DATA command: 550 permanent rejection"
+      }
+    ]
+  }
+}

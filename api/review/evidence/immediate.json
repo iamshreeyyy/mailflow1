@@ -1,0 +1,29 @@
+{
+  "job": {
+    "id": "9fc7bb77-404a-4376-8f77-57c4fd9b4f8c",
+    "status": "smtp_accepted",
+    "attempt_count": 1,
+    "history": [
+      {
+        "status": "queued",
+        "attempt_count": 0,
+        "at": "2026-11-28T22:25:08.586343Z"
+      },
+      {
+        "status": "leased",
+        "attempt_count": 0,
+        "at": "2026-11-28T22:25:08.631755Z"
+      },
+      {
+        "status": "submitting",
+        "attempt_count": 1,
+        "at": "2026-11-28T22:25:08.638849Z"
+      },
+      {
+        "status": "smtp_accepted",
+        "attempt_count": 1,
+        "at": "2026-11-28T22:25:08.660409Z"
+      }
+    ]
+  }
+}

@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore how MailFlow schedules email, retries SMTP failures, and recovers from worker crashes.">
+  <title>MailFlow | Delivery systems demo</title>
+  <link rel="stylesheet" href="review.css">
+  <script defer src="review.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell navigation">
+      <a href="./" class="brand"><span class="brand-mark" aria-hidden="true"></span>MailFlow</a>
+      <nav aria-label="Main navigation">
+        <a href="#scenarios">Scenarios</a>
+        <a href="#run">Run locally</a>
+        <a class="source" href="https://github.com/iamshreeyyy/mailflow1">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="hero" aria-labelledby="page-title">
+      <div>
+        <p class="stack">GO <span>·</span> POSTGRESQL <span>·</span> SMTP</p>
+        <h1 id="page-title">Reliable email delivery</h1>
+        <p>Queue an email, send it on schedule, and see what happened when SMTP or a worker went down.</p>
+        <div class="actions">
+          <a class="primary" href="#scenarios">Explore delivery traces</a>
+          <a class="secondary" id="run-link" href="#run">Run the live demo</a>
+        </div>
+      </div>
+      <div class="architecture">
+        <h2>How delivery works</h2>
+        <ol>
+          <li><span>HTTP API</span><small>Validate and queue</small></li>
+          <li><span>PostgreSQL</span><small>Persist jobs and events</small></li>
+          <li><span>Go workers</span><small>Claim a lease and submit</small></li>
+          <li><span>Mailpit</span><small>Capture the message</small></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="scenarios" id="scenarios" aria-labelledby="scenario-title">
+      <div class="section-title">
+        <h2 id="scenario-title">Trace a delivery</h2>
+        <p>These records come from integration tests with real PostgreSQL and scripted SMTP replies.</p>
+      </div>
+      <div class="explorer">
+        <div class="case-list" id="case-list" role="group" aria-label="Delivery scenarios"></div>
+        <article class="card" aria-labelledby="case-title">
+          <div class="card-heading">
+            <div><h3 id="case-title">Immediate delivery</h3><p id="case-description"></p></div>
+            <span id="job-status" class="status" hidden></span>
+          </div>
+          <p id="load-status" class="notice" role="status">Loading test records…</p>
+          <div id="case-content" hidden>
+            <div id="checkpoints" class="checkpoints" role="group" aria-label="Job snapshots" hidden></div>
+            <p id="attempts" class="attempts"></p>
+            <ol id="history" class="history" aria-label="Delivery events"></ol>
+            <section id="exchange" class="exchange" aria-labelledby="exchange-title" hidden>
+              <h4 id="exchange-title">HTTP transcript</h4>
+              <div id="exchange-buttons" class="checkpoints" role="group" aria-label="HTTP exchanges"></div>
+              <div class="exchange-grid">
+                <div><h5>Request</h5><pre id="request" tabindex="0"></pre></div>
+                <div><h5>Response</h5><pre id="response" tabindex="0"></pre></div>
+              </div>
+            </section>
+            <details><summary>View stored job JSON</summary><pre id="job-json" tabindex="0"></pre></details>
+            <a id="test-source" class="test-source" href="https://github.com/iamshreeyyy/mailflow1/tree/main/internal/delivery">View the integration test</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="run" id="run" aria-labelledby="run-title">
+      <div><h2 id="run-title">Run the full stack</h2><p>Use Docker Compose to submit messages, inspect HTTP requests, and open the Mailpit inbox. The command starts two workers sharing one PostgreSQL queue.</p></div>
+      <div>
+        <pre tabindex="0">git clone https://github.com/iamshreeyyy/mailflow1.git
+cd mailflow1
+docker compose up --build --scale worker=2</pre>
+        <a href="https://github.com/iamshreeyyy/mailflow1#start-locally">Open setup and test instructions</a>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

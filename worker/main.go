@@ -2,71 +2,81 @@ package main
 
 import (
 	"context"
-	"encoding/json"
+	"errors"
 	"fmt"
-	"net/smtp"
+	"log/slog"
+	"os"
+	"os/signal"
+	"syscall"
 	"time"
 
-	"github.com/redis/go-redis/v9"
+	"mailflow1/internal/delivery"
+	"mailflow1/internal/store"
 )
 
-var ctx = context.Background()
-
-type EmailRequest struct {
-	To      string `json:"to"`
-	Subject string `json:"subject"`
-	Body    string `json:"body"`
-}
-
 func main() {
-	rdb := redis.NewClient(&redis.Options{
-		Addr: "redis:6379", 
-	})
-
-	fmt.Println(" The Chef (Worker) is ready and waiting for orders...")
-
-	for {
-		// Wait for an order from Redis
-		result, err := rdb.BRPop(ctx, 0, "email_queue").Result()
-		if err != nil {
-			fmt.Println("Error reading from queue:", err)
-			time.Sleep(1 * time.Second)
-			continue
-		}
-
-		orderData := result[1]
-		var requestData EmailRequest
-		json.Unmarshal([]byte(orderData), &requestData)
-
-		fmt.Printf("\n--- NEW ORDER RECEIVED ---\n")
-		fmt.Printf("Preparing email for: %s\n", requestData.To)
-
-		// 1. Hand the email to the SMTP function
-		err = sendEmail(requestData.To, requestData.Subject, requestData.Body)
-		
-		if err != nil {
-			fmt.Println("Failed to send email:", err)
-		} else {
-			fmt.Println(" Email successfully sent via SMTP!")
-		}
-		fmt.Println("-----------------------------")
+	logger := slog.New(slog.NewJSONHandler(os.Stderr, nil))
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	if err := run(ctx, logger); err != nil {
+		logger.Error("worker stopped", "error", err)
+		os.Exit(1)
 	}
 }
 
-// 2. The Delivery Driver Function
-func sendEmail(to string, subject string, body string) error {
-	smtpHost := "smtp" // <-- CHANGED THIS LINE FROM "localhost"
-	smtpPort := "1025"
-	
-	// We have to format the email perfectly so the server understands it
-	message := []byte("To: " + to + "\r\n" +
-		"Subject: " + subject + "\r\n" +
-		"\r\n" +
-		body + "\r\n")
+func run(ctx context.Context, logger *slog.Logger) error {
+	databaseURL := os.Getenv("DATABASE_URL")
+	if databaseURL == "" {
+		return errors.New("DATABASE_URL is required")
+	}
+	settings, err := loadSettings()
+	if err != nil {
+		return err
+	}
+	smtp, err := delivery.NewSMTP(envOr("SMTP_ADDR", "127.0.0.1:1025"), envOr("SMTP_FROM", "hello@mailflow.com"))
+	if err != nil {
+		return err
+	}
+	startup, cancel := context.WithTimeout(ctx, 15*time.Second)
+	db, err := store.Open(startup, databaseURL)
+	cancel()
+	if err != nil {
+		return err
+	}
+	defer db.Close()
+	worker, err := delivery.NewWorker(db, smtp, settings, logger)
+	if err != nil {
+		return err
+	}
+	logger.Info("worker polling for email jobs")
+	worker.Run(ctx)
+	return nil
+}
 
-	// 3. Send it! 
-	// We use "nil" for the password because our local testing server doesn't need one.
-	err := smtp.SendMail(smtpHost+":"+smtpPort, nil, "hello@mailflow.com", []string{to}, message)
-	
-	return err
+func loadSettings() (delivery.Settings, error) {
+	var settings delivery.Settings
+	for _, entry := range []struct {
+		key      string
+		fallback string
+		target   *time.Duration
+	}{
+		{"POLL_INTERVAL", "250ms", &settings.PollInterval},
+		{"RECOVERY_INTERVAL", "1s", &settings.RecoveryInterval},
+		{"LEASE_DURATION", "30s", &settings.LeaseDuration},
+		{"SMTP_TIMEOUT", "15s", &settings.SMTPTimeout},
+	} {
+		value, err := time.ParseDuration(envOr(entry.key, entry.fallback))
+		if err != nil || value <= 0 {
+			return delivery.Settings{}, fmt.Errorf("%s must be a positive Go duration", entry.key)
+		}
+		*entry.target = value
+	}
+	return settings, nil
+}
+
+func envOr(key, fallback string) string {
+	if value := os.Getenv(key); value != "" {
+		return value
+	}
+	return fallback
 }

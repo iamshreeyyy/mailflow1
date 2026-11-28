@@ -1,32 +1,54 @@
 services:
-  # 1. The Ticket Rail
-  redis:
-    image: redis:alpine
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: mailflow
+      POSTGRES_PASSWORD: mailflow
+      POSTGRES_DB: mailflow
     ports:
-      - "6379:6379"
+      - "127.0.0.1:${MAILFLOW_DB_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "mailflow", "-d", "mailflow"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
 
-  # 2. The Delivery Driver (Mailpit)
   smtp:
-    image: axllent/mailpit
+    image: axllent/mailpit:v1.34.0
+    environment:
+      MP_ENABLE_CHAOS: "true"
     ports:
-      - "1025:1025"
-      - "8025:8025"
+      - "127.0.0.1:1025:1025"
+      - "127.0.0.1:8025:8025"
 
-  # 3. The Cashier
   api:
-    build: 
-      context: .                  # Look at the whole project folder
-      dockerfile: ./api/Dockerfile # But use THIS specific recipe
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+    environment:
+      DATABASE_URL: &database_url postgres://mailflow:mailflow@postgres:5432/mailflow?sslmode=disable
     ports:
-      - "8080:8080"
+      - "127.0.0.1:8080:8080"
     depends_on:
-      - redis
+      postgres:
+        condition: service_healthy
+    stop_grace_period: 15s
 
-  # 4. The Chef
   worker:
-    build: 
-      context: .                     # Look at the whole project folder
-      dockerfile: ./worker/Dockerfile # But use THIS specific recipe
+    build:
+      context: .
+      dockerfile: worker/Dockerfile
+    environment:
+      DATABASE_URL: *database_url
+      SMTP_ADDR: smtp:1025
     depends_on:
-      - redis
-      - smtp
+      postgres:
+        condition: service_healthy
+      smtp:
+        condition: service_healthy
+    stop_grace_period: 25s
+
+volumes:
+  postgres_data:

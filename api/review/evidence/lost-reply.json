@@ -1,0 +1,30 @@
+{
+  "job": {
+    "id": "0ecf5075-6485-4ff4-84ba-d39f6791cfb3",
+    "status": "delivery_unknown",
+    "attempt_count": 1,
+    "history": [
+      {
+        "status": "queued",
+        "attempt_count": 0,
+        "at": "2026-11-28T22:25:10.729478Z"
+      },
+      {
+        "status": "leased",
+        "attempt_count": 0,
+        "at": "2026-11-28T22:25:10.773218Z"
+      },
+      {
+        "status": "submitting",
+        "attempt_count": 1,
+        "at": "2026-11-28T22:25:10.779341Z"
+      },
+      {
+        "status": "delivery_unknown",
+        "attempt_count": 1,
+        "at": "2026-11-28T22:25:10.79473Z",
+        "reason": "final DATA reply: EOF"
+      }
+    ]
+  }
+}

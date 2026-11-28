@@ -1,0 +1,51 @@
+services:
+  gateway:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      MAILFLOW_DOMAIN: ${MAILFLOW_DOMAIN:?Set MAILFLOW_DOMAIN}
+      MAILFLOW_REVIEW_USER: ${MAILFLOW_REVIEW_USER:?Set MAILFLOW_REVIEW_USER}
+      MAILFLOW_REVIEW_PASSWORD_HASH: ${MAILFLOW_REVIEW_PASSWORD_HASH:?Set MAILFLOW_REVIEW_PASSWORD_HASH}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - api
+      - smtp
+
+  postgres:
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: ${MAILFLOW_DB_PASSWORD:?Set MAILFLOW_DB_PASSWORD}
+    ports: !reset []
+
+  smtp:
+    restart: unless-stopped
+    environment:
+      MP_ENABLE_CHAOS: "false"
+      MP_WEBROOT: /mailpit/
+      MP_DATABASE: /data/mailpit.db
+    ports: !reset []
+    volumes:
+      - mailpit_data:/data
+
+  api:
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: &database_url postgres://mailflow:${MAILFLOW_DB_PASSWORD:?Set MAILFLOW_DB_PASSWORD}@postgres:5432/mailflow?sslmode=disable
+    ports: !reset []
+
+  worker:
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: *database_url
+
+volumes:
+  caddy_data:
+  caddy_config:
+  mailpit_data:

@@ -1,0 +1,47 @@
+{
+  "job": {
+    "id": "a47d55d8-684a-40b5-9946-019eed3ae0e0",
+    "status": "smtp_accepted",
+    "attempt_count": 1,
+    "history": [
+      {
+        "status": "queued",
+        "attempt_count": 0,
+        "at": "2026-11-28T22:25:08.580055Z"
+      },
+      {
+        "status": "leased",
+        "attempt_count": 0,
+        "at": "2026-11-28T22:25:10.583577Z"
+      },
+      {
+        "status": "submitting",
+        "attempt_count": 1,
+        "at": "2026-11-28T22:25:10.587145Z"
+      },
+      {
+        "status": "smtp_accepted",
+        "attempt_count": 1,
+        "at": "2026-11-28T22:25:10.592279Z"
+      }
+    ]
+  },
+  "checkpoints": [
+    {
+      "label": "Before the scheduled time",
+      "job": {
+        "id": "a47d55d8-684a-40b5-9946-019eed3ae0e0",
+        "status": "queued",
+        "attempt_count": 0,
+        "next_run_at": "2026-11-28T22:25:10.57707Z",
+        "history": [
+          {
+            "status": "queued",
+            "attempt_count": 0,
+            "at": "2026-11-28T22:25:08.580055Z"
+          }
+        ]
+      }
+    }
+  ]
+}

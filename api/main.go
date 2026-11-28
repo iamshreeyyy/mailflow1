@@ -2,57 +2,64 @@ package main
 
 import (
 	"context"
-	"encoding/json"
-	"fmt"
+	"errors"
+	"log/slog"
 	"net/http"
+	"os"
+	"os/signal"
+	"syscall"
+	"time"
 
-	"github.com/redis/go-redis/v9"
+	"mailflow1/internal/store"
 )
 
-// We need a "context" to tell Redis how long to wait before giving up on a task
-var ctx = context.Background()
-
-type EmailRequest struct {
-	To      string `json:"to"`
-	Subject string `json:"subject"`
-	Body    string `json:"body"`
+func main() {
+	logger := slog.New(slog.NewJSONHandler(os.Stderr, nil))
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	if err := run(ctx, logger); err != nil {
+		logger.Error("API stopped", "error", err)
+		os.Exit(1)
+	}
 }
 
-func main() {
-	// 1. Connect to our Docker Redis Ticket Rail
-	// Connect to our Docker Redis server
-	rdb := redis.NewClient(&redis.Options{
-		Addr: "redis:6379", // 
-	})
-
-	http.HandleFunc("/send-email", func(w http.ResponseWriter, r *http.Request) {
-		if r.Method != http.MethodPost {
-			http.Error(w, "Please submit a POST request.", http.StatusMethodNotAllowed)
-			return
+func run(ctx context.Context, logger *slog.Logger) error {
+	databaseURL := os.Getenv("DATABASE_URL")
+	if databaseURL == "" {
+		return errors.New("DATABASE_URL is required")
+	}
+	startup, cancel := context.WithTimeout(ctx, 15*time.Second)
+	db, err := store.Open(startup, databaseURL)
+	cancel()
+	if err != nil {
+		return err
+	}
+	defer db.Close()
+	address := os.Getenv("HTTP_ADDR")
+	if address == "" {
+		address = ":8080"
+	}
+	server := &http.Server{
+		Addr:              address,
+		Handler:           newHandler(db, logger),
+		ReadHeaderTimeout: 5 * time.Second,
+		ReadTimeout:       10 * time.Second,
+		WriteTimeout:      15 * time.Second,
+		IdleTimeout:       60 * time.Second,
+	}
+	serverError := make(chan error, 1)
+	go func() { serverError <- server.ListenAndServe() }()
+	logger.Info("API listening", "address", address)
+	select {
+	case err := <-serverError:
+		return err
+	case <-ctx.Done():
+		shutdown, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer cancel()
+		if err := server.Shutdown(shutdown); err != nil {
+			_ = server.Close()
+			return err
 		}
-
-		var requestData EmailRequest
-		if err := json.NewDecoder(r.Body).Decode(&requestData); err != nil {
-			http.Error(w, "Invalid order form format.", http.StatusBadRequest)
-			return
-		}
-
-		// 2. Package the order back up into a neat JSON string
-		orderData, _ := json.Marshal(requestData)
-
-		// 3. Slide the ticket onto the Redis rail!
-		// "LPush" means "Left Push" - it shoves the order into a list called "email_queue"
-		err := rdb.LPush(ctx, "email_queue", orderData).Err()
-		
-		if err != nil {
-			http.Error(w, "The ticket rail is broken!", http.StatusInternalServerError)
-			return
-		}
-
-		fmt.Printf("Order placed in queue for: %s\n", requestData.To)
-		fmt.Fprintf(w, "Success! Your email to %s is queued.", requestData.To)
-	})
-
-	fmt.Println("The MailFlow API is running on http://localhost:8080")
-	http.ListenAndServe(":8080", nil)
+		return nil
+	}
 }
